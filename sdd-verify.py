@@ -73,6 +73,30 @@ def body_without_history(text):
     return re.split(r"^#{1,6}\s+History\s*$", text, flags=re.M)[0]
 
 
+def deferred_note(text):
+    """A deferral of *this module* recorded on the record.
+
+    Two shapes exist and both are legitimate: a `deferred` word in the status
+    line, and a prose note directly under it ("Deferred 2026-11-27 by the
+    owner"). Reading only the status line would fail the second and tempt
+    someone to rewrite an approval just to satisfy a checker.
+
+    The word alone is not enough -- a spec saying "campaigns are deferred to
+    tech-debt.md" is deferring a feature, not itself. So the note has to sit
+    in the status block and be about the module: owner, park, or deferral as
+    the file's own state.
+    """
+    if re.search(r"^Status:.*\bdeferred\b", text, re.M | re.I):
+        return True
+    block = text.split("\n## ", 1)[0]
+    for line in block.splitlines():
+        if not re.search(r"\bdeferred\b|\bparked\b", line, re.I):
+            continue
+        if re.search(r"by the owner|owner\b.*\bdeferred|deferred .*owner|parked", line, re.I):
+            return True
+    return False
+
+
 def handover_categories(text):
     """Category cells from the TC table, located by header, not by position.
 
@@ -214,11 +238,19 @@ def main(argv):
                 # A feature with a UI artifact, or a client unit among its
                 # targets, is expected to state its widths. A backend-only
                 # feature is not, and saying so is also a Surfaces statement.
+                # A deferred module has not begun its pipeline, so its widths
+                # are genuinely undecided -- checked when it is picked up.
                 client = targets and re.search(r"frontend|client|web|app", targets.group(1), re.I)
-                if client or (feature / "ui-design.md").is_file():
+                deferred = deferred_note(text)
+                if (client or (feature / "ui-design.md").is_file()) and not deferred:
                     findings.append(
                         f"{name}/spec.md: no ## Surfaces section — every width the "
                         f"feature must run at is a requirement (desktop and mobile)"
+                    )
+                elif deferred:
+                    notes.append(
+                        f"{name}: widths not yet stated — spec is deferred, check "
+                        f"## Surfaces when the module is picked up"
                     )
 
         # 5: handover categories are a closed enum.
