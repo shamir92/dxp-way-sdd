@@ -119,6 +119,36 @@ Rules this table must satisfy:
 - Every terminal state says what the user sees next
 - A state with no outgoing edge is terminal — confirm that is intended
 
+## Surfaces
+
+Which widths the feature must work at, stated as a requirement. A width is
+**not** a state: it gets no flow-table row, because nothing about the
+behaviour changes — only the arrangement does. But it is not optional either.
+
+Every feature with a screen states **all** the widths it must run at, and
+`desktop` and `mobile` are both listed unless a decision says otherwise:
+
+| Width | Required | Consequence if absent |
+|---|---|---|
+| desktop | yes | the product is unusable on the machines the demo is given on |
+| mobile | yes | every capability is unreachable for anyone holding a phone |
+
+Rules:
+
+- **Parity is of *action*, not of *screen*.** A destructive action hidden
+  behind a viewport breakpoint is an action the person on a phone does not
+  have. State it as: *a person must be able to reach every capability at
+  either width.*
+- **A width the feature does not need is a decision, with a reason.** "Deferred
+  in the MVP", "this is an operator console that runs on a desktop", "the
+  provider's webhook has no surface at all". An absent width with no reason is
+  an omission a reviewer cannot see.
+- **No width may change what a person is permitted to do.** If the same role
+  sees a control at one width and not the other, one of the two is wrong, and
+  which one is a `DIV-###`.
+- **A surface with no UI gets no row.** Say so explicitly — *"no UI surface"* —
+  rather than deleting the section, so a reader knows the absence was decided.
+
 ## Constraints
 
 What must be true about the system, in business language. This is the PM's
@@ -158,7 +188,7 @@ owner of the fact in dispute, not the person who noticed.
 | ID | Artifact A says | Artifact B says | Ruling — this wins | Owner | Date |
 |----|-----------------|-----------------|--------------------|-------|------|
 | DIV-001 | design: `/api-plan` is reachable | REQ-011: unavailable | **spec** — the screen keeps `notFound()` | product owner | 2026-11-01 |
-| DIV-002 | design: desktop-only frames, 1999–2014 px | AC-008.1 requires a phone layout | **spec** for the requirement, **prototype** for composition — mobile is derived, no frame needed | product owner | 2026-11-01 |
+| DIV-002 | design: the canvas draws only a desktop frame for this screen | `AC-008.1` requires the action to be reachable at both widths | **spec** for the requirement, **prototype** for composition — the phone frame is missing, so `ui-design.md` records that width as `not drawn` and routes back. *Deriving* a phone layout from a desktop one is a design proposal, not an extraction, and needs the designer's approval | product owner | 2026-11-01 |
 
 Rules:
 

@@ -204,6 +204,23 @@ def main(argv):
                     f"budget — move reference material to reference/ (see README size budgets)"
                 )
 
+        # 7: a spec with a screen states its widths
+        spec_file = feature / "spec.md"
+        if spec_file.is_file():
+            text = read(spec_file)
+            has_surfaces = re.search(r"^#{1,6}\s+Surfaces\s*$", text, re.M)
+            targets = re.search(r"^Targets:\s*(.+)$", text, re.M)
+            if not has_surfaces:
+                # A feature with a UI artifact, or a client unit among its
+                # targets, is expected to state its widths. A backend-only
+                # feature is not, and saying so is also a Surfaces statement.
+                client = targets and re.search(r"frontend|client|web|app", targets.group(1), re.I)
+                if client or (feature / "ui-design.md").is_file():
+                    findings.append(
+                        f"{name}/spec.md: no ## Surfaces section — every width the "
+                        f"feature must run at is a requirement (desktop and mobile)"
+                    )
+
         # 5: handover categories are a closed enum.
         # Before check 3: that one continues early, and a malformed handover
         # must still be caught in a feature with no test-cases.md.

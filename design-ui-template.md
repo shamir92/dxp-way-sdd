@@ -69,14 +69,31 @@ The `divergence` column points at the spec's `DIV-###` row when a frame
 disagrees with a decision. Mark it where a reviewer reads it; do not restate
 the ruling here.
 
-| state id | prototype node | kind | checked | divergence |
-|---|---|---|---|---|
-| payment.awaiting | `pencil:docs/<file>.pen#yYkYd` | state | ✓ `yYkYd` — 1440×900, text "Pay exactly [amount]", "Waiting for payment · Expires in 15:00" | — |
-| payment.awaiting.failed | — | terminal | **not drawn** — proposed as `payment.failed` (draft), not approved | — |
-| route.<name> | — | not drawn | — | `DIV-001` — frame is wrong, the screen stays unavailable |
+| state id | width | prototype node | kind | checked | divergence |
+|---|---|---|---|---|---|
+| payment.awaiting | desktop | `pencil:docs/<file>.pen#yYkYd` | state | ✓ `yYkYd` — 1440×900, text "Pay exactly [amount]", "Waiting for payment · Expires in 15:00" | — |
+| payment.awaiting | mobile | `pencil:docs/<file>.pen#RX0TS` | state | ✓ `RX0TS` — 390×844, same copy, stacked | — |
+| payment.awaiting.failed | both | — | terminal | **not drawn** — proposed as `payment.failed` (draft), not approved | — |
+| route.<name> | desktop | — | not drawn | — | `DIV-001` — frame is wrong, the screen stays unavailable |
 
 The node id is the pinpoint: `yYkYd`, not "the payment screen". A reviewer
 pastes it into Pencil and lands on the frame that was checked.
+
+**Every row is per width, and `both` is a claim about two frames.** A state
+listed once with no width column reads as complete when only a desktop frame
+was ever drawn, and that is how a phone layout goes missing without a finding:
+the extraction was accurate about the one frame it saw. So:
+
+- **A screen the feature must show gets a row per width it must show at.**
+  Taken from the spec's `Surfaces` section, which is why that section exists.
+- **`both` is only valid when both node ids resolve.** "Drawn once, assumed
+  elsewhere" is `kind: not drawn` for the missing width, not `both`.
+- **A missing width is a `ui-design → spec` route by default** — the same
+  treatment as a missing state. The requirement is real; the design is not
+  finished. Propose the frame only when the designer asks.
+- **Copy that states a rule is behaviour, and it must agree across widths.**
+  Two frames printing different password rules is a `DIV-###` against the spec,
+  not a layout nuance.
 
 **A row whose frame contradicts a decision is still a row.** It records the
 frame, marks the `DIV`, and says which wins — deleting the row hides that

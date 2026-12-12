@@ -108,9 +108,19 @@ Required sections:
 - **Targets** — one or more `<name>/<unit>` paths
 - **Requirements** — `REQ-###`, one behavior each
 - **Acceptance** — `AC-###.#`, given/when/then, observable
+- **Surfaces** — every width the feature must work at, `desktop` and `mobile` both required unless a decision says otherwise
 - **Flow** — state/transition table including every fallback branch
 - **Constraints** — what must be true, in business language
 - **History** — date, what changed, who approved (see Artifact storage)
+
+**Every feature with a screen states both widths.** A width is not a state and
+gets no flow row — nothing about the behaviour changes, only the arrangement —
+but an unstated width is an unstated requirement, and the one it costs is
+mobile. The rule is *parity of action*: a capability hidden behind a viewport
+breakpoint is a capability the person holding a phone does not have. A width the
+feature genuinely does not need is a recorded decision with a reason, not a
+silence; a feature with no UI says *"no UI surface"* rather than dropping the
+section.
 
 **Not in the spec: test cases.** Test design is a separate stage performed
 by someone who did not write the spec. Putting expected outcomes in the
@@ -803,9 +813,12 @@ Rules:
   marked inline in the design doc. A divergence with no row is invisible
   and gets rediscovered as a bug.
 - **A ruling that changes behavior** still invalidates spec approval. A
-  ruling that records **layout authority** — mobile derived because the
-  frames are desktop-only, a frame stale against a later decision — is
-  approved with the divergence and does not reopen the spec.
+  ruling that records **layout authority** — a frame stale against a later
+  decision, a width whose arrangement follows the other — is approved with the
+  divergence and does not reopen the spec. Note that **a missing width is not a
+  layout ruling**: the spec states both widths, so a screen with only a desktop
+  frame is `not drawn` for mobile and routes back to the design, not to a
+  `DIV` that declares it derived.
 - **Neither artifact is rewritten to match the other when it cannot be.**
   The prototype does not persist mutation on existing frames; the spec is
   sha-locked. The ruling is the durable artifact, and refreshing the

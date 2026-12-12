@@ -299,7 +299,7 @@ artifact for every upstream edit is how approvals become rubber stamps.
 | `design-technical-template.md` | the RFC shape: architecture, SQL, endpoints, acceptance mapping | writing a technical design |
 | `test-cases-template.md` | coverage maps, case fields, handover, self-check | writing test cases |
 | `repo-layout.md` | directory conventions, stack defaults, and the aggregate-test-command rule | deciding where a file goes, what a unit is, or starting a repository |
-| `sdd-verify.py` | checks approval hashes, status vocabulary, case traceability, handover categories, and size budgets | before claiming a stage is complete, or in CI |
+| `sdd-verify.py` | checks approval hashes, status vocabulary, case traceability, handover categories, size budgets, and that a UI-bearing spec states its widths | before claiming a stage is complete, or in CI |
 
 ### Which file do I open?
 
@@ -359,6 +359,7 @@ total conformance is a method nobody is measuring.
 | **Documents grow past reviewable size** | The method's premise is that an unexamined premise survives review — yet a large feature can produce thousands of lines across its artifact set, which nobody reads closely. It has optimized itself into the failure mode it warns about | **Closed** — size budgets below, and `sdd-verify.py` reports an artifact over its budget. Overflow goes to `reference/`, excluded from the hash |
 | **Handover reasons collapsed into one word** | "external" covered a module nobody built, infrastructure that does not exist, and a case nobody can ever run — so an omission looked like sequencing across several reviews | **Closed** — the category is a closed enum, and `sdd-verify.py` rejects a value outside it |
 | **An untestable claim needed no proof** | "Cannot be tested" was free to assert. Of nine cases once recorded as untestable, several were | **Closed** — a handover row must name the instrument it would need; a claim with no instrument named is a finding against its author |
+| **A width was a divergence, not a requirement** | The skill mentioned mobile only twice, both times to say it could be *derived* from a desktop frame with no frame needed — so a feature could be fully specified, approved, and built with no phone surface at all, and the extraction was accurate about the one frame it saw | **Closed** — the spec template has a `## Surfaces` section, the UI states table is per width, `both` requires two resolvable node ids, and `sdd-verify.py` reports a UI-bearing spec with no `## Surfaces` |
 | **Status vocabulary has drifted** | Values beyond the documented four appear in practice (`superseded`, `implemented`, `not gated`). Reports sometimes carry a `Status:` line the skill says they do not have | **Detected** by `sdd-verify.py`; the enum is enforced, the archives still predate it |
 | **`SKILL.md` is large enough to crowd out the task** | Over 1,100 lines load before any work begins, competing with the actual problem for context | **Needs progressive disclosure** — a short core plus reference files loaded on demand, as the templates already are |
 
