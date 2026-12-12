@@ -615,10 +615,26 @@ reads it to know which approved requirements are currently unverified.
 |---|---|
 | `TC` | the case id |
 | Level | `unit` / `integration` / `system` / `acceptance` |
-| Why not implemented | no harness, needs a deployed environment, needs a provider, out of this unit's scope |
+| Category | one of the four values below — **not free text** |
+| Why not implemented | one sentence naming the specific missing thing |
 | Unblocked by | the harness, environment, or feature that would make it automatable |
 
-Two rules:
+**The category is a closed set.** A single undifferentiated reason collapses
+three different situations into one word, and a reviewer cannot then tell
+legitimate sequencing from an omission the same team could fix today:
+
+| Category | Means | Whose problem |
+|---|---|---|
+| `missing-module` | the case needs a feature nobody has built yet | legitimate sequencing |
+| `missing-harness` | no runner exists for the level — nobody has set it up | **an omission** |
+| `missing-environment` | no deployed or seeded environment exists to run it in | infrastructure |
+| `not-observable` | the behaviour cannot be observed from outside at all | a design finding — route to `technical-design` |
+
+`missing-module` is the only category that is expected to age out on its own.
+The other three name something nobody currently owns, and a handover holding
+more than one of them is the signal to close them rather than keep filing.
+
+Rules:
 
 - **A case in this file is unverified, not passed.** The handover is a
   finding with a home, not a way to close a row.
@@ -626,6 +642,17 @@ Two rules:
   anything against a running environment; that is Stage 6, external. The
   test design writes them, the implementer cannot execute them, and the
   handover is where they wait.
+- **A `missing-harness` row is not the implementer's excuse.** A browser
+  suite is a harness the project can build; recording it as `missing-harness`
+  makes the omission *visible*, not *acceptable*. See `repo-layout.md`
+  § *Declare the harness, or the level cannot be approved*.
+- **"Cannot be tested" is a claim that must name the instrument.** A `TC`
+  recorded as unverifiable without naming the harness it would need, the
+  environment it would need, or the information it cannot observe is a
+  finding against the author, not a completed handover row. An absence claim
+  is exactly the kind of claim this skill exists to distrust — including when
+  the absent thing is the tester's own tooling. Re-check before filing: of
+  nine cases once recorded as untestable, several were testable.
 
 The task list that drives this stage is a **briefing, not an artifact** —
 see Artifact types.
@@ -965,7 +992,13 @@ Standing permission, checked at every stage:
 - Record durable decisions in the artifact, not in local memory
 - Run the repository's **aggregate** test command before reporting work
   complete — every unit, not only the one you touched. A unit the aggregate
-  cannot reach is untested, however green the output looks
+  cannot reach is untested, however green the output looks. A suite excluded
+  from it is run too, from its own target, before claiming verification
+- Run `sdd-verify.py` before claiming a stage is complete, and report its
+  findings. It is not advisory because they are unimportant; it is advisory
+  until the existing findings are cleared, on the date named in
+  `README.md` § *Verification timeline*. An unreported finding is the failure
+  the check exists to prevent
 - Follow the target unit's existing conventions before introducing new ones
 - Keep every approved artifact in version control
 - Point at the `REQ`/`AC` a change serves
