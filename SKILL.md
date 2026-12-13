@@ -321,8 +321,44 @@ Three of those are prose-free and must be concrete:
 **Architecture.** Where this sits: which units are touched, which components
 inside them, and what new coupling it creates. Where units are independent
 with duplicated code by design — a common choice for `backend/`, `frontend/`,
-and `worker/` — a shared-contract change must name **every copy**. A drawing or a short component list, not a paragraph of
-prose.
+and `worker/` — a shared-contract change must name **every copy**.
+
+**A component list is not architecture.** This is the most common way the
+section passes review while telling the reader nothing. A table of
+`file → change → REQ` satisfies "units touched" and fails the only question
+the section exists to answer: *how does the system work now?* A reviewer who
+cannot read the request path off this section cannot review the design.
+
+The test: **could someone implement a different system from this section and
+still tick every box?** If yes, it is a file list.
+
+What the section must let a reader answer, without opening another document:
+
+| Question | Answered by |
+|---|---|
+| Where does this sit, and what does it talk to? | a diagram, with direction on every arrow |
+| Which module owns each fact, and who may write it? | an ownership table: fact → owner → this module may / must never |
+| What happens on a request, in order, across modules? | the path, drawn or numbered, with the reject point at each step |
+| Where does a transaction begin and end, and why there? | stated, with the consequence of the boundary chosen |
+| What happens when a dependency fails mid-path? | the failure branch, not only the happy one |
+| What is the tempting wrong shape? | named, with the correct shape beside it |
+
+**A diagram is required when the module has more than one neighbour.** A
+module that reads and writes across three boundaries has a shape, and prose
+hides it. A single-unit change with one dependency may state the path in
+numbered steps instead — but "it was easier to write a table" is not that
+case.
+
+**Name the boundaries, not the files.** For each boundary: who owns it, what
+crosses, and **what must not cross**. The last one is where the design earns
+its keep — a boundary with no forbidden traffic is a boundary nobody drew for
+a reason.
+
+**Where a neighbouring module already states the shape, match it.** If
+`channels` draws a five-handoff round trip, an `inbox` design that lists nine
+files is not a different style, it is a missing section — and the reader is
+left to reconcile two documents that describe one system at two levels of
+detail.
 
 **Migrations — the SQL, not a description.** Both directions, written out:
 the `up` that changes the schema and the `down` that reverses it. A design

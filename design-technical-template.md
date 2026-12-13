@@ -57,10 +57,72 @@ the exact claim a reviewer should challenge.
 
 ## Architecture
 
-Where this sits in the system, and what it now couples to. Name the units
-explicitly. Where units are independent with duplicated code by design —
-a common choice for `backend`, `frontend`, and `worker` — a shared contract
-change must name **every copy**, not just the one you edited.
+**A component list is not architecture.** The table at the bottom of this
+section is the *last* thing here, not the first — it says which files change,
+which is not the question a reviewer needs answered. Answer these first.
+
+### Where this sits
+
+A diagram, with direction on every arrow. Required when the module has more
+than one neighbour; a single-unit change with one dependency may use numbered
+steps instead.
+
+```
+                        ┌──────────────────────────────┐
+   inbound              │  <module>                    │
+   ────────────────────▶│  owns: <facts>               │
+                        │  reads: <facts it may not own>│
+                        └──────┬───────────────┬───────┘
+                               │ <what crosses>│ <what crosses>
+                               ▼               ▼
+                        ┌────────────┐  ┌────────────┐
+                        │ <neighbour>│  │ <neighbour>│
+                        └────────────┘  └────────────┘
+```
+
+### Ownership — who may write what
+
+| Fact | Owner | This module may | This module must never |
+|---|---|---|---|
+| <fact> | <module> | <read / write> | <the tempting violation> |
+
+### The path, stated once
+
+The ordered lifecycle across modules, with the reject point at each step and
+the transaction boundary marked. If two endpoints share a path, state it once
+and say where they diverge.
+
+```
+<request>
+   │
+   ▼
+<step>  ──────▶ <reject code>
+   │
+   ▼
+┌─ BEGIN ─────────────────┐
+│ <writes>                │
+└─ COMMIT ────────────────┘
+   │
+   ▼
+<call to another module>
+   │
+   ├── ok ────▶ <response>
+   └── error ─▶ <what survives, and who retries>
+```
+
+**Say why the transaction boundary is where it is**, and what the choice
+costs. A boundary with no stated consequence has not been designed.
+
+### Violations this boundary invites
+
+Name the tempting wrong shape and the correct one beside it. A boundary with
+no forbidden traffic is a boundary nobody drew for a reason.
+
+| Violation | Why it is tempting | Correct shape |
+|---|---|---|
+| <module> decides <fact it does not own> | <the reason someone would> | <what it should read instead> |
+
+### Units touched
 
 | Unit | Component | Change | Why |
 |------|-----------|--------|-----|
@@ -72,6 +134,11 @@ New coupling, and whether it is acceptable:
 
 - <unit A> now depends on <unit B> for <what> — <why that is acceptable, or
   why it must be duplicated instead>
+
+**Where a neighbouring module already states the shape, match it.** If that
+module draws its boundaries, a file list here is not a different style — it is
+a missing section, and the reader is left reconciling two documents that
+describe one system at two levels of detail.
 
 ## Migrations
 
@@ -241,9 +308,15 @@ Three things earn that:
 
 | Section | Minimum | A description instead is a finding |
 |---|---|---|
-| **Architecture** | units touched, components, new coupling named | "extends the existing payment service" |
+| **Architecture** | a diagram of where this sits, an ownership table, the cross-module path with its transaction boundary, and the violations the boundary invites — with the file table last | a file list, however complete. "Nine files change" answers a different question than "how does this work" |
 | **Migrations** | the `up` **and** `down` SQL, reversibility stated | "add a column to `payment_intents`" |
 | **Endpoints** | the list, then each one's ordered lifecycle with reject points | a request/response example with no path |
+
+**The architecture test:** could someone implement a *different* system from
+this section and still tick every box? If yes, it is a file list. A reviewer
+must be able to read the request path, the ownership of each fact, and the
+transaction boundary off this section alone — without opening the spec, the
+prototype, or another module's design.
 
 The migration section is where hidden work tends to surface: if SQL ships as
 versioned pairs and an auxiliary unit embeds it into its binary, a schema
@@ -279,6 +352,8 @@ Reference them by id.
 
 - [ ] Flow stated here only if the feature has no UI surface
 - [ ] Architecture names every unit touched, including duplicated contracts
+- [ ] Architecture reads as a system: a diagram (or numbered path) with direction, an ownership table, the cross-module path with its transaction boundary and its failure branch, and the violations the boundary invites — **not only a file list**
+- [ ] The architecture test passes: a different system could not be implemented while ticking every box
 - [ ] Options considered names every alternative examined, each with why not chosen
 - [ ] Migrations show both `up` and `down` SQL, or state that no schema changes
 - [ ] Every endpoint appears in the list, with lifecycle and reject points
