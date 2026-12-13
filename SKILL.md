@@ -108,9 +108,19 @@ Required sections:
 - **Targets** — one or more `<name>/<unit>` paths
 - **Requirements** — `REQ-###`, one behavior each
 - **Acceptance** — `AC-###.#`, given/when/then, observable
+- **Surfaces** — every width the feature must work at, `desktop` and `mobile` both required unless a decision says otherwise
 - **Flow** — state/transition table including every fallback branch
 - **Constraints** — what must be true, in business language
 - **History** — date, what changed, who approved (see Artifact storage)
+
+**Every feature with a screen states both widths.** A width is not a state and
+gets no flow row — nothing about the behaviour changes, only the arrangement —
+but an unstated width is an unstated requirement, and the one it costs is
+mobile. The rule is *parity of action*: a capability hidden behind a viewport
+breakpoint is a capability the person holding a phone does not have. A width the
+feature genuinely does not need is a recorded decision with a reason, not a
+silence; a feature with no UI says *"no UI surface"* rather than dropping the
+section.
 
 **Not in the spec: test cases.** Test design is a separate stage performed
 by someone who did not write the spec. Putting expected outcomes in the
@@ -615,10 +625,26 @@ reads it to know which approved requirements are currently unverified.
 |---|---|
 | `TC` | the case id |
 | Level | `unit` / `integration` / `system` / `acceptance` |
-| Why not implemented | no harness, needs a deployed environment, needs a provider, out of this unit's scope |
+| Category | one of the four values below — **not free text** |
+| Why not implemented | one sentence naming the specific missing thing |
 | Unblocked by | the harness, environment, or feature that would make it automatable |
 
-Two rules:
+**The category is a closed set.** A single undifferentiated reason collapses
+three different situations into one word, and a reviewer cannot then tell
+legitimate sequencing from an omission the same team could fix today:
+
+| Category | Means | Whose problem |
+|---|---|---|
+| `missing-module` | the case needs a feature nobody has built yet | legitimate sequencing |
+| `missing-harness` | no runner exists for the level — nobody has set it up | **an omission** |
+| `missing-environment` | no deployed or seeded environment exists to run it in | infrastructure |
+| `not-observable` | the behaviour cannot be observed from outside at all | a design finding — route to `technical-design` |
+
+`missing-module` is the only category that is expected to age out on its own.
+The other three name something nobody currently owns, and a handover holding
+more than one of them is the signal to close them rather than keep filing.
+
+Rules:
 
 - **A case in this file is unverified, not passed.** The handover is a
   finding with a home, not a way to close a row.
@@ -626,6 +652,17 @@ Two rules:
   anything against a running environment; that is Stage 6, external. The
   test design writes them, the implementer cannot execute them, and the
   handover is where they wait.
+- **A `missing-harness` row is not the implementer's excuse.** A browser
+  suite is a harness the project can build; recording it as `missing-harness`
+  makes the omission *visible*, not *acceptable*. See `repo-layout.md`
+  § *Declare the harness, or the level cannot be approved*.
+- **"Cannot be tested" is a claim that must name the instrument.** A `TC`
+  recorded as unverifiable without naming the harness it would need, the
+  environment it would need, or the information it cannot observe is a
+  finding against the author, not a completed handover row. An absence claim
+  is exactly the kind of claim this skill exists to distrust — including when
+  the absent thing is the tester's own tooling. Re-check before filing: of
+  nine cases once recorded as untestable, several were testable.
 
 The task list that drives this stage is a **briefing, not an artifact** —
 see Artifact types.
@@ -703,6 +740,42 @@ and the artifacts as child documents — same structure, same names.
 | **reports/verification.md** | the link to the planTestIt run and who verified it — results stay in the tool |
 | **design-evidence/** | captures and other evidence for a design with no reliable version history |
 
+### The artifact list is closed
+
+**That table is the whole list. There is no seventh artifact type, and no
+per-feature document invented to hold something that would not fit.**
+
+Writing a new kind of file is the cheapest-looking way to avoid a decision that
+belongs in one of the six:
+
+| What you are tempted to write | Where it actually goes |
+|---|---|
+| `STUDY-*.md`, `research/`, `notes.md` — evidence gathered to decide something | `technical-design.md`, in **Options considered** and **Context**, or `spec.md` if it changes behavior. A finding that supports nothing is not an artifact |
+| `DISCUSSION-*.md`, `DECISIONS.md`, `answers.md` — reasoning toward a choice | `technical-design.md` **Options considered** and **Trade-offs accepted**. If the question is behavioral, it is a spec **open question** |
+| `IMPACT-*.md`, `CONSEQUENCES.md` — what a choice costs | `technical-design.md` **Impact** and **Trade-offs accepted** |
+| `DRAFT-*.md`, `requirements-v2.md`, `spec-additions.md` — proposed requirements | **the spec it belongs to**, edited in place. A draft of requirements *is* a spec revision — that is what the `draft` status means. There is no such thing as a requirement that lives outside a spec |
+| `PLAN-*.md` beyond the one `plan.md` | `plan.md`. It is not per-topic |
+| `SUMMARY.md`, `OVERVIEW.md`, `INDEX.md` | the artifact's own **Summary** section, or `reports/implementation.md` |
+
+Two tests catch most of this before the file is written:
+
+1. **Which of the six does this update?** If the answer is "none, it's new", stop —
+   the content belongs inside one of them, and creating a sibling makes a second
+   place for that fact to drift out of date.
+2. **Would I edit this file if the spec changed?** If yes, it is a copy of the spec
+   and will disagree with it. Fold it in.
+
+The failure this prevents is specific and expensive: a feature ends up with a dozen
+prose files whose claims were true on the day they were written, none of them gated,
+none of them updated, and no reader able to tell which is current. The gated
+artifacts stay trustworthy precisely because they are the *only* place a fact can
+live.
+
+**Requirements are the sharpest case.** A pending requirement set — one that is
+written but not yet approved — still lives in its spec, under a heading that says it
+is pending and why. Moving it to a `DRAFT-` file does not make it safer; it makes it
+invisible to every later reader of the spec.
+
 ### Summary and History — in every artifact
 
 Every artifact — `spec.md`, `ui-design.md`, `technical-design.md`,
@@ -776,9 +849,12 @@ Rules:
   marked inline in the design doc. A divergence with no row is invisible
   and gets rediscovered as a bug.
 - **A ruling that changes behavior** still invalidates spec approval. A
-  ruling that records **layout authority** — mobile derived because the
-  frames are desktop-only, a frame stale against a later decision — is
-  approved with the divergence and does not reopen the spec.
+  ruling that records **layout authority** — a frame stale against a later
+  decision, a width whose arrangement follows the other — is approved with the
+  divergence and does not reopen the spec. Note that **a missing width is not a
+  layout ruling**: the spec states both widths, so a screen with only a desktop
+  frame is `not drawn` for mobile and routes back to the design, not to a
+  `DIV` that declares it derived.
 - **Neither artifact is rewritten to match the other when it cannot be.**
   The prototype does not persist mutation on existing frames; the spec is
   sha-locked. The ruling is the durable artifact, and refreshing the
@@ -965,7 +1041,13 @@ Standing permission, checked at every stage:
 - Record durable decisions in the artifact, not in local memory
 - Run the repository's **aggregate** test command before reporting work
   complete — every unit, not only the one you touched. A unit the aggregate
-  cannot reach is untested, however green the output looks
+  cannot reach is untested, however green the output looks. A suite excluded
+  from it is run too, from its own target, before claiming verification
+- Run `sdd-verify.py` before claiming a stage is complete, and report its
+  findings. It is not advisory because they are unimportant; it is advisory
+  until the existing findings are cleared, on the date named in
+  `README.md` § *Verification timeline*. An unreported finding is the failure
+  the check exists to prevent
 - Follow the target unit's existing conventions before introducing new ones
 - Keep every approved artifact in version control
 - Point at the `REQ`/`AC` a change serves

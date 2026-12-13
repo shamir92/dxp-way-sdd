@@ -299,7 +299,7 @@ artifact for every upstream edit is how approvals become rubber stamps.
 | `design-technical-template.md` | the RFC shape: architecture, SQL, endpoints, acceptance mapping | writing a technical design |
 | `test-cases-template.md` | coverage maps, case fields, handover, self-check | writing test cases |
 | `repo-layout.md` | directory conventions, stack defaults, and the aggregate-test-command rule | deciding where a file goes, what a unit is, or starting a repository |
-| `sdd-verify.py` | checks approval hashes, status vocabulary, and case traceability | before claiming a stage is complete, or in CI |
+| `sdd-verify.py` | checks approval hashes, status vocabulary, case traceability, handover categories, size budgets, and that a UI-bearing spec states its widths | before claiming a stage is complete, or in CI |
 
 ### Which file do I open?
 
@@ -354,26 +354,79 @@ total conformance is a method nobody is measuring.
 | **The approval hash is advisory** | Recomputing the hash under every plausible stripping rule does not reproduce the claimed value in most artifacts, and truncation is inconsistent (some 8 hex chars, some 16). The skill says verification is "mechanical: recompute, compare" — it is now mechanical, but the archives predate the checker | **Detected now** by `sdd-verify.py`; existing artifacts need re-approval to become valid |
 | **Unautomated cases have no enforced home** | A rule says every approved case that cannot be automated must be listed in `reports/test-handover.md`. Adherence varies widely across features — some hand over nearly everything, some hand over nothing while claiming verification | **Detected now** by `sdd-verify.py`; enforcement is still review, not a hard block |
 | **Stage 6 has never run** | `reports/verification.md` is in the pipeline diagram and listed as "never skipped," but no such file exists in any feature folder. The external runner is not built | **Blocked on tooling** |
-| **Levels can be impossible to observe** | `system` is defined as external-only and "always lands in handover." A unit with no test runner therefore cannot observe most levels — so the rule "every level the feature can be observed at needs a case" ends up mandating cases that cannot run | **Needs harness declaration.** Which levels a unit can observe belongs in `repo-layout.md`, not discovered after authoring |
+| **Levels can be impossible to observe** | `system` is defined as external-only and "always lands in handover." A unit with no test runner therefore cannot observe most levels — so the rule "every level the feature can be observed at needs a case" ends up mandating cases that cannot run | **Closed** — `PROJECT.md` now declares a *Harnesses* table per unit before test design, and `repo-layout.md` requires a browser harness for any client-bearing project |
 | **Independence assumes two humans** | The model rests on approvals by *different people* — the test designer must not be the technical design owner. Where one person holds every role, `rejected` and `disagree` route to the same desk and the distinction dies. Read restrictions are also self-reported by the agent being restricted | **Unaddressed.** The honest position for a solo operator is to record that the gate was self-approved |
-| **Documents grow past reviewable size** | The method's premise is that an unexamined premise survives review — yet a large feature can produce thousands of lines across its artifact set, which nobody reads closely. It has optimized itself into the failure mode it warns about | **Needs size budgets** per artifact, with overflow moved to reference appendices excluded from the approval hash |
-| **Status vocabulary has drifted** | Values beyond the documented four appear in practice (`superseded`, `implemented`, `not gated`). Reports sometimes carry a `Status:` line the skill says they do not have | **Needs a closed enum** a validator can reject |
+| **Documents grow past reviewable size** | The method's premise is that an unexamined premise survives review — yet a large feature can produce thousands of lines across its artifact set, which nobody reads closely. It has optimized itself into the failure mode it warns about | **Closed** — size budgets below, and `sdd-verify.py` reports an artifact over its budget. Overflow goes to `reference/`, excluded from the hash |
+| **Handover reasons collapsed into one word** | "external" covered a module nobody built, infrastructure that does not exist, and a case nobody can ever run — so an omission looked like sequencing across several reviews | **Closed** — the category is a closed enum, and `sdd-verify.py` rejects a value outside it |
+| **An untestable claim needed no proof** | "Cannot be tested" was free to assert. Of nine cases once recorded as untestable, several were | **Closed** — a handover row must name the instrument it would need; a claim with no instrument named is a finding against its author |
+| **A width was a divergence, not a requirement** | The skill mentioned mobile only twice, both times to say it could be *derived* from a desktop frame with no frame needed — so a feature could be fully specified, approved, and built with no phone surface at all, and the extraction was accurate about the one frame it saw | **Closed** — the spec template has a `## Surfaces` section, the UI states table is per width, `both` requires two resolvable node ids, and `sdd-verify.py` reports a UI-bearing spec with no `## Surfaces` |
+| **Status vocabulary has drifted** | Values beyond the documented four appear in practice (`superseded`, `implemented`, `not gated`). Reports sometimes carry a `Status:` line the skill says they do not have | **Detected** by `sdd-verify.py`; the enum is enforced, the archives still predate it |
 | **`SKILL.md` is large enough to crowd out the task** | Over 1,100 lines load before any work begins, competing with the actual problem for context | **Needs progressive disclosure** — a short core plus reference files loaded on demand, as the templates already are |
 
 The first two are the ones that matter most, and they now have a checker:
 **`sdd-verify.py`** recomputes every claimed approval hash, rejects status
-values outside the documented four, and traces every approved case to either an
-automation reference in source or a row in `reports/test-handover.md`. It
-reports findings — it does not fix them, and it does not yet block a merge.
+values outside the documented four, traces every approved case to either an
+automation reference in source or a row in `reports/test-handover.md`, rejects
+a handover category outside the closed enum, and reports any artifact over its
+size budget. It reports findings — it does not fix them, and it blocks only on
+the date below.
 
 ```bash
-python3 sdd-verify.py docs/specs   # findings exit 1
-python3 sdd-verify.py --strict     # findings exit 2
+python3 sdd-verify.py docs/specs              # advisory: reports, exits 0
+python3 sdd-verify.py docs/specs --strict     # blocking: findings exit 2
+python3 sdd-verify.py docs/specs --deadline 2026-06-01   # try a different date
 ```
 
 Run it before claiming a stage is complete. Until the remaining rules have
 checkers of their own, treat this skill's gates as **review discipline backed
 by an incomplete check, not enforcement.**
+
+### Verification timeline
+
+Advisory is a temporary state, not a permanent one — a warning nobody has to
+act on is the same failure as a rule nobody can detect. This checker flips to
+a hard gate on a named date, and it is wired into the repository's aggregate
+command rather than remembered:
+
+| Date | State | Exit code |
+|---|---|---|
+| until **2027-01-31** | **advisory** — findings are reported and acted on, a failure does not block | 1 |
+| from **2027-01-31** | **blocking** — `--strict` is what CI and `make verify-docs` call | 2 |
+
+The worklist is the findings the checker reports today. Clearing them is
+re-approving what is stale or fixing what is wrong — the owner's act, since
+re-approving is not something an agent may do on its own. **If a finding
+survives to the date, the gate flips anyway**; that is the point of a date.
+Move it only by recording the reason here and in `tech-debt.md` with a new
+date and a named owner.
+
+### Size budgets
+
+The method's premise is that an unexamined premise survives review. A document
+nobody can read closely is that premise inverted, and it happened: one spec
+grew to 64% retrospective prose — `## History` 15KB and a `## Decisions` table
+10KB — while the requirements it gates were 23 lines long.
+
+| Artifact | Budget | Overflow goes to |
+|---|---|---|
+| `spec.md` | 20 KB | `reference/decisions.md`, `reference/context.md` |
+| `ui-design.md` | 15 KB | `design-evidence/` for captures |
+| `technical-design.md` | 15 KB | `reference/architecture.md` |
+| `test-cases.md` | 30 KB | appendices, one per scenario category |
+
+Two rules make the budget survive contact with reality:
+
+- **`## History` is excluded from the hash and does not count toward the
+  budget.** It is a log; grow it freely, it gates nothing.
+- **Overflow is excluded from the approval hash, like `## History`.** If moved
+  text still had to be re-approved, nobody would move it — and the appendix
+  becomes where requirements go to escape review. So an appendix is reference
+  material, **never** a `REQ`, an `AC`, or a flow row: those stay in the
+  gated body however long the file grows.
+
+A store that cannot split (a single Outline document) still applies the
+budget — the split is a writing instruction, not a file-system requirement.
+
 
 ### Current state
 
