@@ -740,6 +740,42 @@ and the artifacts as child documents — same structure, same names.
 | **reports/verification.md** | the link to the planTestIt run and who verified it — results stay in the tool |
 | **design-evidence/** | captures and other evidence for a design with no reliable version history |
 
+### The artifact list is closed
+
+**That table is the whole list. There is no seventh artifact type, and no
+per-feature document invented to hold something that would not fit.**
+
+Writing a new kind of file is the cheapest-looking way to avoid a decision that
+belongs in one of the six:
+
+| What you are tempted to write | Where it actually goes |
+|---|---|
+| `STUDY-*.md`, `research/`, `notes.md` — evidence gathered to decide something | `technical-design.md`, in **Options considered** and **Context**, or `spec.md` if it changes behavior. A finding that supports nothing is not an artifact |
+| `DISCUSSION-*.md`, `DECISIONS.md`, `answers.md` — reasoning toward a choice | `technical-design.md` **Options considered** and **Trade-offs accepted**. If the question is behavioral, it is a spec **open question** |
+| `IMPACT-*.md`, `CONSEQUENCES.md` — what a choice costs | `technical-design.md` **Impact** and **Trade-offs accepted** |
+| `DRAFT-*.md`, `requirements-v2.md`, `spec-additions.md` — proposed requirements | **the spec it belongs to**, edited in place. A draft of requirements *is* a spec revision — that is what the `draft` status means. There is no such thing as a requirement that lives outside a spec |
+| `PLAN-*.md` beyond the one `plan.md` | `plan.md`. It is not per-topic |
+| `SUMMARY.md`, `OVERVIEW.md`, `INDEX.md` | the artifact's own **Summary** section, or `reports/implementation.md` |
+
+Two tests catch most of this before the file is written:
+
+1. **Which of the six does this update?** If the answer is "none, it's new", stop —
+   the content belongs inside one of them, and creating a sibling makes a second
+   place for that fact to drift out of date.
+2. **Would I edit this file if the spec changed?** If yes, it is a copy of the spec
+   and will disagree with it. Fold it in.
+
+The failure this prevents is specific and expensive: a feature ends up with a dozen
+prose files whose claims were true on the day they were written, none of them gated,
+none of them updated, and no reader able to tell which is current. The gated
+artifacts stay trustworthy precisely because they are the *only* place a fact can
+live.
+
+**Requirements are the sharpest case.** A pending requirement set — one that is
+written but not yet approved — still lives in its spec, under a heading that says it
+is pending and why. Moving it to a `DRAFT-` file does not make it safer; it makes it
+invisible to every later reader of the spec.
+
 ### Summary and History — in every artifact
 
 Every artifact — `spec.md`, `ui-design.md`, `technical-design.md`,
