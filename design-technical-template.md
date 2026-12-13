@@ -61,6 +61,55 @@ the exact claim a reviewer should challenge.
 section is the *last* thing here, not the first — it says which files change,
 which is not the question a reviewer needs answered. Answer these first.
 
+### What runs, and where
+
+**Start here, not with the modules.** Two different diagrams are needed and
+they answer different questions; a design that draws only the second has not
+described the system:
+
+| Diagram | Answers | Fails when |
+|---|---|---|
+| **Deployment** | what processes exist, what listens, what stores data, what talks over a network | it is missing entirely and the reader cannot tell if there is a worker, a queue, a proxy, or a second service |
+| **Module** | which component owns which fact, and what crosses each boundary | it stands alone and the reader mistakes package boundaries for deployment units |
+
+Draw the deployment first. Name every process, the port it listens on, the
+store it reads, and every dependency that is **absent** — because an absence
+is a design constraint, not a blank. "No worker unit is declared" is a fact
+that changes what `Enqueue` is allowed to mean.
+
+```
+   client
+        │  <protocol, auth mechanism>
+        ▼
+   ┌────────────────────────────────────────┐
+   │  <unit> — <one process / N replicas>   │
+   │  listens :<port>                       │
+   │  <layers, top to bottom>               │
+   └──────────────┬─────────────────────────┘
+                  │  <connection string / protocol>
+                  ▼
+   ┌────────────────────────────────────────┐
+   │  <datastore, version>                  │
+   │  <tables this module owns>             │
+   └────────────────────────────────────────┘
+```
+
+Then state what is **not** there, and what each absence costs this design:
+
+| Absent | Consequence for this module |
+|---|---|
+| <worker / broker / proxy / cache / second replica> | <what the design may therefore assume, and what it may not> |
+
+**Verify the deployment against the code, not against a description of it.**
+A project README records intent; the Makefile, the `cmd/` directory, and the
+module files record what exists. Where they disagree, follow the code and say
+so — and treat the disagreement as a finding.
+
+**Where a spec requires something the deployment cannot provide, say so.**
+A spec written in terms of workers, a broker, or two concurrent instances
+cannot be satisfied by a single process. Naming the contradiction is the
+design's job; resolving it is not, because it changes the deployment shape.
+
 ### Where this sits
 
 A diagram, with direction on every arrow. Required when the module has more
@@ -308,15 +357,15 @@ Three things earn that:
 
 | Section | Minimum | A description instead is a finding |
 |---|---|---|
-| **Architecture** | a diagram of where this sits, an ownership table, the cross-module path with its transaction boundary, and the violations the boundary invites — with the file table last | a file list, however complete. "Nine files change" answers a different question than "how does this work" |
-| **Migrations** | the `up` **and** `down` SQL, reversibility stated | "add a column to `payment_intents`" |
+| **Architecture** | a **deployment** diagram (processes, ports, stores, and what is absent), then the module diagram, an ownership table, the cross-module path with its transaction boundary, and the violations the boundary invites — with the file table last | a file list, however complete. "Nine files change" answers a different question than "how does this work". A module diagram with no deployment in it is also a finding |
+| **Migrations** | the `up` **and** `down` SQL, reversibility stated, and **how they are actually applied** (embedded, `psql` loop, CI step) | "add a column to `payment_intents`" |
 | **Endpoints** | the list, then each one's ordered lifecycle with reject points | a request/response example with no path |
 
 **The architecture test:** could someone implement a *different* system from
 this section and still tick every box? If yes, it is a file list. A reviewer
-must be able to read the request path, the ownership of each fact, and the
-transaction boundary off this section alone — without opening the spec, the
-prototype, or another module's design.
+must be able to read **where it runs**, the request path, the ownership of each
+fact, and the transaction boundary off this section alone — without opening the
+spec, the prototype, or another module's design.
 
 The migration section is where hidden work tends to surface: if SQL ships as
 versioned pairs and an auxiliary unit embeds it into its binary, a schema
@@ -352,7 +401,10 @@ Reference them by id.
 
 - [ ] Flow stated here only if the feature has no UI surface
 - [ ] Architecture names every unit touched, including duplicated contracts
-- [ ] Architecture reads as a system: a diagram (or numbered path) with direction, an ownership table, the cross-module path with its transaction boundary and its failure branch, and the violations the boundary invites — **not only a file list**
+- [ ] Architecture opens with **where it runs**: a deployment diagram naming every process, its port, its store, and every dependency that is absent
+- [ ] The deployment was checked against the code (`cmd/`, the Makefile, module files), not against a README — and any disagreement is recorded
+- [ ] Where a spec requires workers, a broker, or concurrent instances the deployment does not provide, the contradiction is named
+- [ ] Architecture then reads as a system: a module diagram (or numbered path) with direction, an ownership table, the cross-module path with its transaction boundary and its failure branch, and the violations the boundary invites — **not only a file list**
 - [ ] The architecture test passes: a different system could not be implemented while ticking every box
 - [ ] Options considered names every alternative examined, each with why not chosen
 - [ ] Migrations show both `up` and `down` SQL, or state that no schema changes

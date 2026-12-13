@@ -342,6 +342,38 @@ What the section must let a reader answer, without opening another document:
 | Where does a transaction begin and end, and why there? | stated, with the consequence of the boundary chosen |
 | What happens when a dependency fails mid-path? | the failure branch, not only the happy one |
 | What is the tempting wrong shape? | named, with the correct shape beside it |
+| **What processes exist, and where do they run?** | a deployment diagram — separately from the module diagram |
+
+**Two diagrams, and the deployment one comes first.** They answer different
+questions and a design with only the second has not described a system:
+
+- **Deployment** — which processes exist, what each listens on, what stores
+  data, and what talks over a network rather than a function call.
+- **Module** — which component owns which fact, and what crosses each boundary.
+
+The failure mode is specific and it repeats: an agent draws the module diagram
+because the template asked for "units and coupling", and never states whether
+there is a worker, a queue, a proxy, or a second replica. The reader cannot
+tell where anything runs. **Draw the deployment first.**
+
+**An absence is a design constraint.** "No worker unit is declared" changes
+what `Enqueue` may mean. "No load balancer" makes a "two instances racing"
+criterion unreachable. State what is **not** there and what each absence costs
+the design — a diagram of only what exists implies the rest is someone else's
+problem, when it is usually this document's.
+
+**Verify the deployment against the code.** A `PROJECT.md` records intent; the
+`cmd/` directory, the Makefile, and the module files record what exists. Where
+they disagree — a README promising `go:embed` while the migrations are applied
+by a `psql` loop — **follow the code, and record the disagreement as a
+finding.** Taking the README's word is how a design comes to assert a build
+step nobody wrote.
+
+**Where a spec requires something the deployment cannot provide, name it.** A
+spec written in terms of workers, a broker, or two concurrent instances cannot
+be satisfied by one process. Naming the contradiction is the design's job;
+resolving it is not, because that changes the deployment shape and belongs to
+whoever owns it — often a different stage entirely.
 
 **A diagram is required when the module has more than one neighbour.** A
 module that reads and writes across three boundaries has a shape, and prose
