@@ -179,6 +179,22 @@ output, never a conclusion.
 for the right reason, then implement. An assertion written after the feature
 exists is written to pass.
 
+**Five sources bind it, and no single one of them is enough.** Read the spec,
+the prototype, `ui-design.md`, `technical-design.md`, and the test cases
+before writing code — each is the authority for a different fact kind. The
+prototype is one of them and it is the only authority for **layout**: panes,
+their widths, what sits beside what, what the phone width drops. Read the
+words out of the frames and you have built the caption, not the screen.
+
+A screen's evidence is **that screen compared against the frame**, at both
+declared widths. `tests pass, tsc clean` is a statement about code and says
+nothing about whether anyone drew it.
+
+*(That rule was written after the same failure happened three times in one
+project: a screen built from the written description, its copy matching the
+canvas word for word and its shape nothing like it. Each time the tests were
+green, because layout is the one fact they cannot see.)*
+
 ### Stage 6 — verification (external)
 
 Runs the approved cases against a running environment. **This skill does not

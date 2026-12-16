@@ -103,7 +103,7 @@ peek.
 
 | | |
 |---|---|
-| **Reads** | the approved UI design and technical design, the approved test cases, repository conventions |
+| **Reads** | the approved spec, the **prototype** (`.pen` / Figma — the only authority for layout), the approved UI design and technical design, the approved test cases, repository conventions |
 | **Never reads** | — |
 | **Produces** | code; one automation per approved `TC` (contract-level unit, integration, acceptance); **internal unit tests** of its own design; `reports/test-handover.md` for every approved `TC` it could not automate; executed evidence |
 | **Approved by** | code review; completion requires evidence, not a claim |
@@ -113,6 +113,16 @@ peek.
 The only role with no read restriction, because it must see everything to
 build correctly. That is exactly why it is the role that must not verify
 its own work.
+
+**Having no restriction is not the same as needing none of them.** The
+implementer is expected to have read all five — spec, prototype,
+`ui-design.md`, `technical-design.md`, test cases — because each owns a fact
+kind the others cannot state. The prototype in particular must be **opened**:
+`ui-design.md` is a thin extraction that points at the canvas and does not
+describe it, so the frames' text is a caption and their layout is the
+drawing. A screen that matches the words and not the shape is a screen
+nobody drew, and every test will still be green — layout is the one fact a
+test cannot see.
 
 **It owns both unit kinds, and the difference is authorship, not effort.**
 Contract-level unit cases come from the approved test design and are gated;

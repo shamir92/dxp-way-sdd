@@ -606,6 +606,41 @@ is connected to the behavior rather than to the implementation.
 the command and its output, not "tests pass." A stage whose evidence is a
 sentence is a stage nobody verified.
 
+**Five artifacts bind this stage, and none of them alone.** Read the
+approved **spec**, the **prototype** (`docs/<name>.pen`, or Figma), the
+**`ui-design.md`**, the **`technical-design.md`**, and the **test cases**
+before writing code. Each is the authority for a different fact kind
+(§ *Truth and authority*), so a stage that consults one of them is not
+implementing the feature — it is implementing that document's idea of the
+feature:
+
+| Artifact | What it is the ONLY authority for | What it cannot tell you |
+|---|---|---|
+| spec (approved) | behavior, scope, the `DIV-###` ledger | how anything looks |
+| prototype (canvas) | **layout composition** — panes, order, emphasis, what sits beside what | whether the behavior is right |
+| `ui-design.md` | which states exist, their node ids, which transition lands on which state | layout: it deliberately does not describe the screen |
+| `technical-design.md` | contracts, schema, endpoints, layering | what the screen shows |
+| test cases | what "satisfied" is checked as | anything none of them covers |
+
+**The prototype is a source you must open, not a file you can recall.** A
+text node in `ui-design.md` is a *reference* — the sentence and the node id
+it came from. It is not the layout. **Copying the words out of the frames is
+not reading the frames**: a screen whose copy matches the canvas and whose
+shape does not has still failed this stage. Open the frame, walk its
+children, and check the composition and the measurements — pane widths, what
+sits beside what, what the phone width drops — before writing markup. An
+implementation you can describe from the spec's flow alone is a screen
+nobody drew.
+
+**The failure mode this prevents is invisible to your tests.** Copy is easy
+to lift; layout is not. A single-column page carrying the canvas's exact
+sentences passes every assertion the test cases can make of it, because
+they assert behavior — and the difference is only visible to a person
+opening both windows. **If a deliverable has a screen, its evidence includes
+that screen compared against the frame**, at both widths the spec declares;
+"tests pass, tsc clean" is evidence about the code and nothing about the
+screen.
+
 Implementation strategy is free. Rules, task order, and file decomposition
 are the implementer's choice.
 
@@ -1208,6 +1243,11 @@ requirement is the failure mode this skill exists to prevent.
 | "The test is wrong, I'll just fix the expected value" | A failing `TC` is a finding. Changing it needs approval, or you have deleted the requirement |
 | "I implemented the TC, it passes" | Passing proves nothing. Show the automation fails for the right reason before the feature exists — or record why it cannot |
 | "The frontend has no test runner, I'll note it and move on" | An unautomated approved `TC` is an unverified requirement. Record it as a finding; it is unverified, not passed |
+| "I read the frames' text, so I built what was drawn" | The text is the caption; the layout is the drawing. A one-column page with the canvas's exact sentences has failed the screen, and no test can see it |
+| "`ui-design.md` lists the states and their node ids, that is enough to build from" | It is a thin extraction on purpose — it points at the screen and deliberately does not describe it. Open the canvas, walk the frame's children, measure the panes |
+| "The tests pass and `tsc` is clean, the screen is done" | That is evidence about the code. A screen's evidence is the screen compared against the frame, at both declared widths |
+| "I implemented the spec's flow, the frame is just how it's arranged" | Arrangement is the designer's fact, not a matter of taste — `layout composition` is owned by the prototype in the authority table |
+| "The existing page already does roughly this, I'll extend it" | Then you have inherited whatever the old page got wrong. Check the frame against the page you are about to extend, not against the one you remember |
 | "Unit tests are the implementer's business, so nobody needs to see them" | Ungated is not invisible. The implementation report states what they cover, or a reviewer cannot tell zero from thorough |
 | "The case has no harness, I'll drop it" | Dropping it deletes the requirement. It goes in `reports/test-handover.md` as unverified, with what would unblock it |
 | "I'll write the unit test after reading the code" | Then it is white-box and belongs to the implementer. A contract-level `TC` is derived from the design, not the implementation |
