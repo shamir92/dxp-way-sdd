@@ -81,7 +81,7 @@ take the spec to the design tool first?" — and stops until answered.
 | 2 | **UI design** | what does the screen do? | `ui-design.md` | the feature has no UI surface |
 | 3 | **Technical design** | how will it be built, and what else could have been? | `technical-design.md` | never |
 | 4 | **Test design** | how do we know it works — without reading the code? | `test-cases.md` | never |
-| 5 | **Implement** | write it to the approved design | code, automations, reports | never |
+| 5 | **Implement** | build every layer and every drawn screen to the approved design | the whole feature, automations, reports | never |
 | 6 | **Verification** | does it actually work, against a real environment? | `reports/verification.md` | never — but it is **external** |
 
 ### Stage 0 — scope check
@@ -166,14 +166,11 @@ covered-looking. The flow table is the completeness check on the spec.
 
 ### Stage 5 — implement
 
-Writes code to the approved design, satisfying the approved cases. The exit
-condition is *"code merged, the implementer's own tests pass, a deployable
-candidate exists"* — **not** "verified."
+Writes the whole feature to the approved design in **one sweep** — backend, frontend, workers, migrations, cross-module surfaces — not layer by layer with pauses between. The design's Architecture table and the UI States table are the checklist; a row left unbuilt is recorded under `Not done` with its reason, never silently dropped. The exit condition is *"every named layer is built, every drawn screen state exists, the implementer's own tests pass, a deployable candidate exists"* — **not** "verified."
 
-**Four deliverables.** Case automations (gated by test-design approval);
-internal unit tests (ungated, but reported); `reports/test-handover.md` for
-every case it could not automate; executed evidence — the command and its
-output, never a conclusion.
+**The UI is built to 100%, not approximated.** Every row in `ui-design.md` § States with a prototype node is a screen state to build at the width on its row — desktop and phone are two builds, not one responsive guess. The frame is opened and its children walked at build time: child order, widths, spacing, type, colour and every visible element are copied, nothing the frame draws is dropped and nothing it does not draw is invented. Each built state is driven to in the running app, captured at its width, and compared against the frame — held as a state-coverage table in `reports/implementation.md`, with `not built` and its reason for anything left out. "Tests pass, tsc clean" says nothing about the screen.
+
+**Deliverables.** The whole build across every layer the design names; case automations (gated by test-design approval); internal unit tests (ungated, but reported); `reports/test-handover.md` for every case it could not automate; executed evidence — the command and its output, never a conclusion.
 
 **The automation must fail first.** Automate the case, run it, watch it fail
 for the right reason, then implement. An assertion written after the feature
@@ -214,7 +211,7 @@ One current set per feature, in `docs/specs/<feature>/`.
 | `technical-design.md` | architecture, contracts, migrations, endpoints, options, trade-offs | yes | a plan, or a restatement of the spec |
 | `test-cases.md` | how each criterion, transition, and level is verified | yes | anything derived from reading the code |
 | `tech-debt.md` | what was deferred, why, and the trigger that makes it urgent | yes | a divergence — that is a `DIV-###` in the spec |
-| `reports/implementation.md` | what changed, deviations, commands run, unit-test coverage | no | a claim without the command and its output |
+| `reports/implementation.md` | what changed in every layer, deviations, the UI state-coverage table with capture evidence, commands run, unit-test coverage | no | a claim without the command and its output, or a state marked built without a capture |
 | `reports/test-handover.md` | every approved case the implement stage could not automate | no | a case marked as passed |
 | `reports/verification.md` | the run link, who verified, which revision | no | per-case results — those stay in the tool |
 | `plan.md` | working aid, regenerable at will | **no** | a decision the design does not cover |
@@ -377,6 +374,7 @@ total conformance is a method nobody is measuring.
 | **An untestable claim needed no proof** | "Cannot be tested" was free to assert. Of nine cases once recorded as untestable, several were | **Closed** — a handover row must name the instrument it would need; a claim with no instrument named is a finding against its author |
 | **A width was a divergence, not a requirement** | The skill mentioned mobile only twice, both times to say it could be *derived* from a desktop frame with no frame needed — so a feature could be fully specified, approved, and built with no phone surface at all, and the extraction was accurate about the one frame it saw | **Closed** — the spec template has a `## Surfaces` section, the UI states table is per width, `both` requires two resolvable node ids, and `sdd-verify.py` reports a UI-bearing spec with no `## Surfaces` |
 | **Status vocabulary has drifted** | Values beyond the documented four appear in practice (`superseded`, `implemented`, `not gated`). Reports sometimes carry a `Status:` line the skill says they do not have | **Detected** by `sdd-verify.py`; the enum is enforced, the archives still predate it |
+| **Build coverage is checked by the report, not a tool** | "Every layer built, every drawn state compared against its frame" is a claim the implementer writes in `reports/implementation.md`; no checker reads the design's Architecture and States tables against it, and the frame comparison is by eye | **Unaddressed** — the state-coverage table and the `Not done` list make the claim inspectable, but it is still self-reported |
 | **`SKILL.md` is large enough to crowd out the task** | Over 1,100 lines load before any work begins, competing with the actual problem for context | **Needs progressive disclosure** — a short core plus reference files loaded on demand, as the templates already are |
 
 The first two are the ones that matter most, and they now have a checker:
