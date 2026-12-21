@@ -79,6 +79,11 @@ the ruling here.
 The node id is the pinpoint: `yYkYd`, not "the payment screen". A reviewer
 pastes it into Pencil and lands on the frame that was checked.
 
+**Every row is a build target.** The implementation stage reads this table as
+its checklist: a row with a node id must be built at its width and captured
+against that node. A state marked `not drawn` is not a build target — nothing
+is invented to fill its row.
+
 **Every row is per width, and `both` is a claim about two frames.** A state
 listed once with no width column reads as complete when only a desktop frame
 was ever drawn, and that is how a phone layout goes missing without a finding:

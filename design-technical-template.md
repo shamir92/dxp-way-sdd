@@ -68,6 +68,10 @@ change must name **every copy**, not just the one you edited.
 | backend | `integration/newapi/client.go` | `CreateIntent` | REQ-002 |
 | frontend | `app/(app)/wallet/topup` | new screen | AC-001.1 |
 
+**Every row is a build target.** The implementation stage builds every unit
+named here in one sweep; a unit listed and left unbuilt is recorded as a gap
+in `reports/implementation.md`, not deferred to a later pass.
+
 New coupling, and whether it is acceptable:
 
 - <unit A> now depends on <unit B> for <what> — <why that is acceptable, or

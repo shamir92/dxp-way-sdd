@@ -103,16 +103,41 @@ peek.
 
 | | |
 |---|---|
-| **Reads** | the approved UI design and technical design, the approved test cases, repository conventions |
+| **Reads** | the approved spec, the **prototype** (`.pen` / Figma — the only authority for layout), the approved UI design and technical design, the approved test cases, repository conventions |
 | **Never reads** | — |
-| **Produces** | code; one automation per approved `TC` (contract-level unit, integration, acceptance); **internal unit tests** of its own design; `reports/test-handover.md` for every approved `TC` it could not automate; executed evidence |
+| **Produces** | every layer the approved technical design names — backend, frontend, workers/jobs, migrations, cross-module surfaces — in one sweep; every drawn UI state at its width, compared against its frame, with the state-coverage table in `reports/implementation.md`; one automation per approved `TC` (contract-level unit, integration, acceptance); **internal unit tests** of its own design; `reports/test-handover.md` for every approved `TC` it could not automate; executed evidence |
 | **Approved by** | code review; completion requires evidence, not a claim |
-| **Halts when** | a `TC` is ambiguous; the design is silent on an approved `AC` (`implement → technical-design`) |
-| **Records as a finding** | a `TC` with no automation, or one that cannot be made to fail first — unverified, not passed; written to `reports/test-handover.md`, never dropped |
+| **Halts when** | a `TC` is ambiguous; the design is silent on an approved `AC` or on a layer it names (`implement → technical-design`) |
+| **Records as a finding** | a `TC` with no automation, or one that cannot be made to fail first — unverified, not passed, written to `reports/test-handover.md`; a drawn UI state or design layer not built — recorded under `Not done` in `reports/implementation.md` with its reason, never reported as complete |
 
 The only role with no read restriction, because it must see everything to
 build correctly. That is exactly why it is the role that must not verify
 its own work.
+
+**Having no restriction is not the same as needing none of them.** The
+implementer is expected to have read all five — spec, prototype,
+`ui-design.md`, `technical-design.md`, test cases — because each owns a fact
+kind the others cannot state. The prototype in particular must be **opened**:
+`ui-design.md` is a thin extraction that points at the canvas and does not
+describe it, so the frames' text is a caption and their layout is the
+drawing. A screen that matches the words and not the shape is a screen
+nobody drew, and every test will still be green — layout is the one fact a
+test cannot see.
+
+**It builds the whole feature in one sweep.** Backend, frontend, workers,
+migrations, cross-module surfaces — the approved design's Architecture table
+and the UI States table are its checklist, and layers are not gates. It does
+not stop after the backend to ask whether to continue; a design row left
+unbuilt goes under `Not done` in `reports/implementation.md` with its reason.
+
+**It builds the drawn screen, not an impression of it.** Every row in
+`ui-design.md` § States with a node id is a build target at its width.
+Desktop and phone rows are two builds, not one responsive guess. The frame is
+opened and its children are walked at build time — child order, widths,
+spacing, type, colour and every visible element are copied, nothing the frame
+draws is dropped, nothing it does not draw is invented. Each state is driven
+to in the running app, captured at its width and compared to the frame; that
+comparison, per state, is the UI's evidence.
 
 **It owns both unit kinds, and the difference is authorship, not effort.**
 Contract-level unit cases come from the approved test design and are gated;
