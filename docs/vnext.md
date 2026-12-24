@@ -9,8 +9,8 @@ Clone the repository (or update your existing copy):
 ```sh
 git clone https://github.com/shamir92/dxp-way-sdd.git .agents/skills/spec-driven-development
 cargo install --path .agents/skills/spec-driven-development --locked
-dxp init
-dxp view
+dxp-spec init
+dxp-spec view
 ```
 
 The installer creates docs/specs and docs/changes, copies embedded templates and stage references into .dxp/tooling, and installs stage skills under .agents/skills. Run from the project root. Existing files are not overwritten; upgrade by reviewing and replacing the installed version deliberately. Restart the coding assistant if needed for skill discovery. Rust CLI distributed as a native binary; Python is only needed for the legacy verifier and the black-box test harness.
@@ -30,12 +30,12 @@ Each stage loads its own reference and a shared contract, not the entire legacy 
 ## CLI
 
 ```sh
-dxp list
-dxp status billing
-dxp status --json
-dxp view                      # select a feature interactively in a terminal
-dxp validate billing --stage implement
-dxp fingerprint docs/specs/billing/spec.md
+dxp-spec list
+dxp-spec status billing
+dxp-spec status --json
+dxp-spec view                      # select a feature interactively in a terminal
+dxp-spec validate billing --stage implement
+dxp-spec fingerprint docs/specs/billing/spec.md
 ```
 
 The dashboard reports each feature, initiative, dependencies, next gate, blockers, body approval state and verification state. JSON output is suitable for automation; a verification state is never implied by a checkbox or implementation report.
@@ -44,7 +44,7 @@ The validator is stage-aware. A draft is fine at the spec stage. Later stages re
 
 ### Approval and dependencies
 
-Use the existing Status line format. New artifacts also record full SHA-256 inputs in the body **before human approval**, using the output of dxp fingerprint. For example:
+Use the existing Status line format. New artifacts also record full SHA-256 inputs in the body **before human approval**, using the output of dxp-spec fingerprint. For example:
 
 ```text
 Status: draft
@@ -73,7 +73,7 @@ The external runner supplies exact case IDs from approved test-cases.md headings
 {
   "feature": "billing",
   "revision": "<40-character commit hash>",
-  "test_cases_sha256": "<64-character dxp fingerprint>",
+  "test_cases_sha256": "<64-character dxp-spec fingerprint>",
   "run_url": "https://test-management.example/runs/123",
   "results": [
     {"id": "TC-billing-001", "status": "passed"},
@@ -85,10 +85,10 @@ The external runner supplies exact case IDs from approved test-cases.md headings
 A trusted independent TestPlanIt/CI adapter exports this format; do not read results from agent-authored claims. Sync approved cases with TestPlanIt when the human approves; preserve their exact steps and expected results, and map the returned results by TC ID only. TestPlanIt credentials, deployment, API-specific binding, protected runner policies and real role isolation are project/operator responsibilities, not simulated by this CLI.
 
 ```sh
-dxp verify billing --revision "$(git rev-parse HEAD)" --results results/billing.json
-dxp view --revision "$(git rev-parse HEAD)" --results-dir results/
+dxp-spec verify billing --revision "$(git rev-parse HEAD)" --results results/billing.json
+dxp-spec view --revision "$(git rev-parse HEAD)" --results-dir results/
 # Or invoke a trusted runner directly, with no shell expansion by the CLI:
-dxp verify billing --revision "$(git rev-parse HEAD)" --runner python3 independent_runner.py
+dxp-spec verify billing --revision "$(git rev-parse HEAD)" --runner python3 independent_runner.py
 ```
 
 The explicit runner command runs with the project as its working directory and receives DXP_FEATURE, DXP_REVISION, DXP_CASES_SHA256 and a fresh DXP_RESULT_PATH. Nonzero exit or absence of valid output blocks. A separate CI/container is required to constrain the runner and enforce verifier independence. The command rejects missing, unexpected, duplicate, skipped, failed, stale or mismatched results; all approved cases must pass. This first version intentionally has no waiver flag: an authorized waiver mechanism must be designed and reviewed before adding any bypass.
@@ -96,7 +96,7 @@ The explicit runner command runs with the project as its working directory and r
 To snapshot an initiative after verification, provide one result file per member:
 
 ```sh
-dxp archive subscriptions --revision "$(git rev-parse HEAD)" --results-dir results/
+dxp-spec archive subscriptions --revision "$(git rev-parse HEAD)" --results-dir results/
 ```
 
 Archive preflights every member, then creates a new docs/changes/archive/<initiative>/ directory containing read-only-by-convention copies of artifacts and a manifest with candidate revision, artifact file digests and external run references. It does not alter living specs, overwrite an existing archive or merge a branch. Choose a fresh initiative ID for the next change. The archive operation is not a deployment or release approval.
@@ -111,5 +111,5 @@ This foundation adds modular entrypoints, local CLI/dashboard, explicit dependen
 cargo build --locked
 cargo test --locked
 python3 -m unittest discover -s tests -v
-./target/debug/dxp --help
+./target/debug/dxp-spec --help
 ```

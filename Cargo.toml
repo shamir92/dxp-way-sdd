@@ -7,7 +7,7 @@ description = "Governed spec driven development CLI"
 repository = "https://github.com/shamir92/dxp-way-sdd"
 
 [[bin]]
-name = "dxp"
+name = "dxp-spec"
 path = "src/main.rs"
 
 [dependencies]

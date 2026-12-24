@@ -572,7 +572,7 @@ fn install(project: &Project) -> Result<()> {
         "skills/dxp-implement/SKILL.md",
         "skills/dxp-verify/SKILL.md"
     );
-    println!("DXP initialized. Run dxp status");
+    println!("DXP initialized. Run dxp-spec status");
     Ok(())
 }
 fn write_new(path: &Path, bytes: &[u8]) -> Result<()> {
@@ -586,7 +586,7 @@ fn write_new(path: &Path, bytes: &[u8]) -> Result<()> {
     Ok(())
 }
 #[derive(Parser)]
-#[command(name = "dxp", version, about = "DXP Way governed SDD workflow")]
+#[command(name = "dxp-spec", version, about = "DXP Way governed SDD workflow")]
 struct Cli {
     #[arg(long, default_value = ".", global = true)]
     root: PathBuf,

@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-CLI = Path(__file__).resolve().parents[1] / "target/debug/dxp"
+CLI = Path(__file__).resolve().parents[1] / "target/debug/dxp-spec"
 
 def digest(body):
     return hashlib.sha256(body.encode()).hexdigest()
@@ -100,6 +100,12 @@ class WorkflowTests(unittest.TestCase):
             self.assertEqual(self.cli(*args).returncode, 2)
         evidence.write_text(json.dumps(dict(data, revision="b"*40)))
         self.assertEqual(self.cli(*args).returncode, 2)
+
+    def test_cli_public_command_name(self):
+        version = self.cli("--version")
+        self.assertEqual(version.returncode,0)
+        self.assertTrue(version.stdout.startswith("dxp-spec "),version.stdout)
+        self.assertIn("Usage: dxp-spec",self.cli("--help").stdout)
 
     def test_init_installs_skills_without_overwriting(self):
         result = self.cli("init")
