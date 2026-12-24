@@ -10,6 +10,19 @@ and where it still leaks. See [Known gaps](#known-gaps).
 
 ---
 
+## vNext CLI and modular skills
+
+DXP Way now includes an additive native Rust workflow CLI and focused stage entrypoints for
+explore, spec, UI design, technical design, test design, implement and verify.
+The CLI checks approved artifact revisions and dependencies, displays a terminal
+dashboard, validates independent runner evidence by case ID and archives an
+initiative without replacing its living specification. The original skill is
+still supported.
+
+Start with [vNext setup and usage](docs/vnext.md). Human review, protected CI,
+actual TestPlanIt integration and real independent execution remain necessary;
+the CLI verifies evidence, not the authenticity of the evidence producer.
+
 ## Install
 
 Agents discover skills from a directory of `SKILL.md` folders. Drop this
