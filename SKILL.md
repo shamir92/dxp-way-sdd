@@ -250,6 +250,16 @@ exists:
 A row whose node id does not resolve, or whose screenshot shows a different
 state than claimed, is a finding — not a formatting problem.
 
+**Screenshots are request bytes, and the provider caps the request.** Every
+screenshot read stays bound to the conversation and is re-sent on each request
+until the agent drops it — a full state walk overruns the provider's body limit
+(HTTP 413) and the turn fails. So: capture at the width under test, prefer the
+viewport over a full page; when the check is textual (labels, states, counts),
+read the snapshot/DOM text instead of pixels; read each screenshot once and
+never open the same one again. When an image is dropped to stay under the
+budget, re-read only the file you still need and record in the evidence only
+what you actually saw.
+
 **Design** means the state is missing and you propose it — but:
 
 - **Only when asked.** A missing state is a finding and a `ui-design → spec`
